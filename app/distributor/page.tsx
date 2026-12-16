@@ -184,7 +184,7 @@ function RestockForm({ skus, onDone }: { skus: Sku[]; onDone: () => void }) {
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
           <Label>SKU</Label>
-          <Select value={skuId} onValueChange={setSkuId}>
+          <Select value={skuId} onValueChange={(v) => setSkuId(v ?? "")}>
             <SelectTrigger className="rounded bg-card">
               <SelectValue placeholder="Pick a SKU" />
             </SelectTrigger>

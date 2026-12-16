@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   apiFetch,
   getUser,
@@ -59,7 +59,6 @@ export function useAuthUser() {
 
 export function useRequireRole(role: AuthUser["role"]) {
   const router = useRouter();
-  const pathname = usePathname();
   const { user, loading } = useAuthUser();
 
   useEffect(() => {
@@ -71,7 +70,7 @@ export function useRequireRole(role: AuthUser["role"]) {
     if (user.role !== role) {
       router.replace(ROLE_HOME[user.role] || "/login");
     }
-  }, [user, loading, role, router, pathname]);
+  }, [user, loading, role, router]);
 
   return { user, loading };
 }

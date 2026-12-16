@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,14 @@ interface SurveyDetail {
 }
 
 export default function SurveyDetailPage() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <SurveyDetailContent />
+    </Suspense>
+  );
+}
+
+function SurveyDetailContent() {
   const { user, loading } = useRequireRole("FIELD");
   const params = useParams<{ id: string }>();
   const router = useRouter();

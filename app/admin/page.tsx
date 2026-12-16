@@ -154,7 +154,7 @@ export default function AdminPage() {
               <Select
                 value={regionId}
                 onValueChange={(v) => {
-                  setRegionId(v);
+                  setRegionId(v ?? "all");
                   setDistributorId("all");
                 }}
               >
@@ -173,7 +173,7 @@ export default function AdminPage() {
             </div>
             <div className="space-y-1.5">
               <Label>Distributor</Label>
-              <Select value={distributorId} onValueChange={setDistributorId}>
+              <Select value={distributorId} onValueChange={(v) => setDistributorId(v ?? "all")}>
                 <SelectTrigger className="rounded bg-card">
                   <SelectValue />
                 </SelectTrigger>

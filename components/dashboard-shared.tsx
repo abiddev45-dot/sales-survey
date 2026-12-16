@@ -63,7 +63,7 @@ export function MovementFilters({
           <Label className="text-xs">Manager</Label>
           <Select
             value={values.managerId}
-            onValueChange={(v) => onChange({ managerId: v })}
+            onValueChange={(v) => onChange({ managerId: v ?? "all" })}
           >
             <SelectTrigger className="rounded bg-card">
               <SelectValue placeholder="All" />
@@ -84,7 +84,7 @@ export function MovementFilters({
           <Label className="text-xs">Field user</Label>
           <Select
             value={values.fieldUserId}
-            onValueChange={(v) => onChange({ fieldUserId: v })}
+            onValueChange={(v) => onChange({ fieldUserId: v ?? "all" })}
           >
             <SelectTrigger className="rounded bg-card">
               <SelectValue placeholder="All" />
@@ -104,7 +104,7 @@ export function MovementFilters({
         <Label className="text-xs">SKU</Label>
         <Select
           value={values.skuId}
-          onValueChange={(v) => onChange({ skuId: v })}
+          onValueChange={(v) => onChange({ skuId: v ?? "all" })}
         >
           <SelectTrigger className="rounded bg-card">
             <SelectValue placeholder="All" />
