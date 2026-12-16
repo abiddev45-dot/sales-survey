@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  users     User[]
+  regions   Region[]
+  skus      Sku[]
+  surveys   Survey[]
+}
+
+model Region {
+  id           String   @id @default(cuid())
+  companyId    String
+  name         String
+  company      Company  @relation(fields: [companyId], references: [id])
+  distributors User[]   @relation("RegionDistributors")
+  createdAt    DateTime @default(now())
+
+  @@index([companyId])
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         String // COMPANY_ADMIN | DISTRIBUTOR | MANAGER | FIELD
+  parentId     String?
+  companyId    String
+  regionId     String?
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  parent   User?   @relation("UserHierarchy", fields: [parentId], references: [id])
+  children User[]  @relation("UserHierarchy")
+  company  Company @relation(fields: [companyId], references: [id])
+  region   Region? @relation("RegionDistributors", fields: [regionId], references: [id])
+
+  surveys            Survey[]
+  stockMovements     StockMovement[]
+  stocks             Stock[]         @relation("StockDistributor")
+  outgoingMovements  StockMovement[] @relation("MovementDistributor")
+  distributorSurveys Survey[]        @relation("SurveyDistributor")
+
+  @@index([companyId])
+  @@index([parentId])
+  @@index([role])
+}
+
+model Sku {
+  id        String   @id @default(cuid())
+  companyId String
+  name      String
+  unit      String   @default("bag")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  company   Company         @relation(fields: [companyId], references: [id])
+  stocks    Stock[]
+  items     SurveyItem[]
+  movements StockMovement[]
+
+  @@index([companyId])
+}
+
+model Stock {
+  id            String   @id @default(cuid())
+  distributorId String
+  skuId         String
+  companyId     String
+  quantity      Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  distributor User @relation("StockDistributor", fields: [distributorId], references: [id])
+  sku         Sku  @relation(fields: [skuId], references: [id])
+
+  @@unique([distributorId, skuId])
+  @@index([companyId])
+}
+
+model StockMovement {
+  id            String   @id @default(cuid())
+  distributorId String
+  skuId         String
+  companyId     String
+  qty           Int
+  type          String // RESTOCK | SURVEY_DEDUCTION
+  surveyId      String?
+  userId        String
+  balanceAfter  Int
+  createdAt     DateTime @default(now())
+
+  sku         Sku     @relation(fields: [skuId], references: [id])
+  survey      Survey? @relation(fields: [surveyId], references: [id])
+  user        User    @relation(fields: [userId], references: [id])
+  distributor User    @relation("MovementDistributor", fields: [distributorId], references: [id])
+
+  @@index([distributorId, createdAt])
+  @@index([companyId])
+}
+
+model Survey {
+  id               String   @id @default(cuid())
+  clientKey        String   @unique
+  companyId        String
+  fieldUserId      String
+  distributorId    String
+  shopName         String
+  ownerName        String
+  ownerPhone       String
+  address          String   @db.Text
+  area             String
+  shopType         String // retail | wholesale
+  notes            String?  @db.Text
+  startLat         Float
+  startLng         Float
+  startAccuracy    Float
+  endLat           Float?
+  endLng           Float?
+  endAccuracy      Float?
+  audioUrl         String   @db.VarChar(500)
+  audioDurationSec Int      @default(0)
+  startedAt        DateTime
+  submittedAt      DateTime @default(now())
+
+  company     Company         @relation(fields: [companyId], references: [id])
+  fieldUser   User            @relation(fields: [fieldUserId], references: [id])
+  distributor User            @relation("SurveyDistributor", fields: [distributorId], references: [id])
+  items       SurveyItem[]
+  movements   StockMovement[]
+
+  @@index([fieldUserId, submittedAt])
+  @@index([companyId])
+}
+
+model SurveyItem {
+  id       String @id @default(cuid())
+  surveyId String
+  skuId    String
+  qty      Int
+
+  survey Survey @relation(fields: [surveyId], references: [id])
+  sku    Sku    @relation(fields: [skuId], references: [id])
+
+  @@index([surveyId])
+}
